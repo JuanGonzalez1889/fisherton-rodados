@@ -26,7 +26,7 @@ class LeadResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Clientes';
 
-    protected static ?string $navigationGroup = 'CRM';
+    protected static ?string $navigationGroup = 'Pagina web / CRM';
 
     // Estados disponibles como constante reutilizable
     public const ESTADOS = [

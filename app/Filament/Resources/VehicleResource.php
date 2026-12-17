@@ -18,6 +18,8 @@ class VehicleResource extends Resource
 
     protected static ?string $navigationLabel = 'Vehículos';
 
+    protected static ?string $navigationGroup = 'Pagina web / CRM';
+
     public static function shouldRegisterNavigation(): bool
     {
         return auth()->user()?->isAdmin() ?? false;
