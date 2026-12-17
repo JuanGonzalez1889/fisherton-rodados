@@ -115,18 +115,21 @@ class SendFinancingInstallmentReminders extends Command
             return;
         }
 
-        $adminEmails = User::query()
-            ->where('role', 'admin')
-            ->whereNotNull('email')
-            ->pluck('email')
-            ->map(fn (string $email): string => trim($email))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
+        $adminEmail = trim((string) config('financing.reminder_admin_email'));
 
-        if ($adminEmails === []) {
-            Log::warning('No se pudo enviar el resumen de vencimientos porque no hay administradores con email.');
+        if ($adminEmail === '' || filter_var($adminEmail, FILTER_VALIDATE_EMAIL) === false) {
+            Log::warning('No se pudo enviar el resumen de vencimientos porque falta configurar un email administrador válido.');
+
+            return;
+        }
+
+        $isAdmin = User::query()
+            ->where('role', 'admin')
+            ->where('email', $adminEmail)
+            ->exists();
+
+        if (! $isAdmin) {
+            Log::warning('No se pudo enviar el resumen de vencimientos porque el email configurado no pertenece a un usuario administrador.');
 
             return;
         }
@@ -143,7 +146,7 @@ class SendFinancingInstallmentReminders extends Command
 
         $this->sendOnce(
             "admin:{$type}:{$dateKey}",
-            fn () => Mail::to($adminEmails)->send(new FinancingInstallmentSummary($type, $dueDate, $rows)),
+            fn () => Mail::to($adminEmail)->send(new FinancingInstallmentSummary($type, $dueDate, $rows)),
         );
     }
 

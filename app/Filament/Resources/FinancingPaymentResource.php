@@ -20,6 +20,7 @@ use Filament\Support\RawJs;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -39,17 +40,22 @@ class FinancingPaymentResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return $record instanceof FinancingPayment && (auth()->user()?->isFinancingOwner() ?? false);
     }
 
     public static function form(Form $form): Form
@@ -336,7 +342,7 @@ class FinancingPaymentResource extends Resource
                     ])
                     ->action(function (FinancingPayment $record, array $data): void {
                         $user = auth()->user();
-                        abort_unless($user instanceof User && $user->isAdmin(), 403);
+                        abort_unless($user instanceof User && $user->isFinancingOwner(), 403);
 
                         app(ReverseFinancingPayment::class)->handle($record, $user, $data['reason']);
 

@@ -62,6 +62,15 @@ class User extends Authenticatable implements FilamentUser
         return $this->role === 'admin';
     }
 
+    public function isFinancingOwner(): bool
+    {
+        $ownerEmail = trim((string) config('financing.owner_email'));
+
+        return $this->isAdmin()
+            && $ownerEmail !== ''
+            && strcasecmp(trim((string) $this->getAttribute('email')), $ownerEmail) === 0;
+    }
+
     public function isVendedor(): bool
     {
         return $this->role === 'vendedor';

@@ -19,6 +19,7 @@ class FinancingInstallmentRemindersTest extends TestCase
     public function test_it_sends_client_reminders_and_one_grouped_admin_email_per_daily_summary(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 17)->setTime(9, 0));
+        config(['financing.reminder_admin_email' => 'admin@example.test']);
         Mail::fake();
 
         User::query()->create([

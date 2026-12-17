@@ -31,17 +31,27 @@ class FinanceClientResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->isFinancingOwner() ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return $record instanceof FinanceClient && (auth()->user()?->isFinancingOwner() ?? false);
     }
 
     public static function canView(Model $record): bool
     {
-        return $record instanceof FinanceClient && (auth()->user()?->isAdmin() ?? false);
+        return $record instanceof FinanceClient && (auth()->user()?->isFinancingOwner() ?? false);
     }
 
     public static function form(Form $form): Form

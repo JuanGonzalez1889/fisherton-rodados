@@ -38,29 +38,29 @@ class FinancingResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isFinancingOwner() ?? false;
     }
 
     public static function canEdit(Model $record): bool
     {
         return $record instanceof Financing
-            && (auth()->user()?->isAdmin() ?? false)
+            && (auth()->user()?->isFinancingOwner() ?? false)
             && $record->getAttribute('status') === 'draft';
     }
 
     public static function canView(Model $record): bool
     {
-        return $record instanceof Financing && (auth()->user()?->isAdmin() ?? false);
+        return $record instanceof Financing && (auth()->user()?->isFinancingOwner() ?? false);
     }
 
     public static function form(Form $form): Form

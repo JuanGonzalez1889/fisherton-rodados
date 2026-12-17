@@ -39,7 +39,7 @@ class CreateFinancingPayment extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         $user = auth()->user();
-        abort_unless($user instanceof User && $user->isAdmin(), 403);
+        abort_unless($user instanceof User && $user->isFinancingOwner(), 403);
 
         return app(RegisterFinancingPayment::class)->handle($data, $user);
     }
